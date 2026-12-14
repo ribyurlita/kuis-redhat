@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RH124 — Quiz Practice</title>
+<style>
+:root{--bg:#f4f6ff;--card:#fff;--ink:#20243a;--muted:#69708a;--primary:#6558d3;--soft:#eeecff;--good:#168653;--bad:#c43c55;--line:#e5e7f1}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#f5f3ff,#eef8ff);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink);min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}.hero{padding:26px 28px;border-radius:24px;background:linear-gradient(120deg,#6558d3,#8b73e8 60%,#58a6cf);color:white;box-shadow:0 12px 30px #6558d333}
+.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:800;opacity:.85}.hero h1{margin:9px 0;font-size:clamp(25px,5vw,38px)}.hero p{margin:0;opacity:.92;line-height:1.5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 8px 25px #27305a0a}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin:0 0 7px}
+select,button{font:inherit}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
+button{border:0;border-radius:12px;padding:12px 17px;font-weight:750;cursor:pointer;transition:.15s}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--primary);color:white}.secondary{background:var(--soft);color:var(--primary)}.ghost{background:#f1f2f7;color:var(--ink)}button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(.98)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.chip{background:#f1f2fa;color:#555d78;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:700}
+.progress{height:8px;background:#eceef6;border-radius:99px;overflow:hidden;margin:15px 0}.bar{height:100%;background:linear-gradient(90deg,#6558d3,#53a8d0);width:0%;transition:width .2s}
+.qtop{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;font-weight:700}.question{font-size:20px;line-height:1.5;margin:20px 0}
+.options{display:grid;gap:10px}.option{width:100%;text-align:left;border:1.5px solid var(--line);background:white;color:var(--ink);padding:14px 16px;display:flex;gap:12px;align-items:flex-start;line-height:1.4}.letter{flex:0 0 27px;height:27px;border-radius:9px;background:#f0efff;color:var(--primary);display:grid;place-items:center;font-weight:800;font-size:13px}.option.selected{border-color:var(--primary);background:#f7f6ff}.option.correct{border-color:#42a878;background:#effaf4}.option.wrong{border-color:#d86b7d;background:#fff2f4}.feedback{padding:13px 15px;border-radius:12px;margin-top:14px;line-height:1.5;font-size:14px}.feedback.good{background:#effaf4;color:#176b45}.feedback.bad{background:#fff2f4;color:#a22c43}
+.hidden{display:none!important}.result{text-align:center}.score{font-size:52px;font-weight:900;color:var(--primary);margin:8px}.review-item{border-top:1px solid var(--line);padding:14px 0;text-align:left}.review-item strong{display:block;margin-bottom:6px}.small{font-size:13px;color:var(--muted);line-height:1.5}
+@media(max-width:650px){.controls{grid-template-columns:1fr}.panel{padding:17px}.hero{padding:22px}.question{font-size:18px}.actions button{flex:1}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">LATIHAN UJIAN • RH124</div><h1>RH124 Quiz Practice</h1><p>Latihan pilihan ganda dari seluruh materi pada PDF. Ulangi berkali-kali, acak soal, dan pelajari pembahasan setelah menjawab.</p></header>
+<section id="setup" class="panel">
+ <h2 style="margin:0 0 17px">Atur latihanmu</h2>
+ <div class="controls">
+  <div class="field"><label for="section">Materi</label><select id="section"><option value="all">Semua materi (109 soal)</option></select></div>
+  <div class="field"><label for="amount">Jumlah soal</label><select id="amount"><option value="10">10 soal</option><option value="20">20 soal</option><option value="30">30 soal</option><option value="all">Semua soal</option></select></div>
+  <div class="field"><label for="order">Urutan soal</label><select id="order"><option value="random">Acak setiap mulai</option><option value="sequential">Urut sesuai PDF</option></select></div>
+ </div>
+ <div class="stats"><span class="chip">109 soal tersedia</span><span class="chip">4 pilihan jawaban</span><span class="chip">Bisa diulang tanpa batas</span></div>
+ <div class="actions"><button class="primary" id="start">Mulai latihan</button></div>
+ <p class="small">Catatan: istilah dan jawaban mengikuti dokumen yang kamu unggah. Untuk bagian P11, pertanyaan jaringan disusun dari keterangan gambar pada halaman 3.</p>
+</section>
+<section id="quiz" class="panel hidden">
+ <div class="qtop"><span id="counter">Soal 1 dari 10</span><span id="sectionTag">P1</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="question" id="question"></div>
+ <div class="options" id="options"></div>
+ <div id="feedback" class="hidden"></div>
+ <div class="actions"><button class="secondary" id="next" disabled>Soal berikutnya →</button><button class="ghost" id="quit">Akhiri latihan</button></div>
+</section>
+<section id="result" class="panel hidden result">
+ <div class="eyebrow" style="color:var(--primary)">HASIL LATIHAN</div><h2 style="margin:8px 0">Sesi selesai!</h2><div class="score" id="score">0%</div><p id="resultText"></p><div class="stats" style="justify-content:center"><span class="chip" id="correctStat"></span><span class="chip" id="wrongStat"></span></div>
+ <div class="actions" style="justify-content:center"><button class="primary" id="retryWrong">Ulangi jawaban salah</button><button class="secondary" id="restart">Latihan baru</button></div>
+ <div id="review" style="margin-top:20px"></div>
+</section>
+</main>
+<script>
+const BANK = {"P1": [{"q": "The name of a program to run", "a": "Command"}, {"q": "The part of the command line that specifies the target that the command should operate on", "a": "Argument"}, {"q": "The part of the command line that adjusts the behavior of a command", "a": "Option"}, {"q": "The visual cue that indicates an interactive shell is waiting for the user to type a command", "a": "Prompt"}, {"q": "The intrepreter that executes commands typed as string", "a": "Shell"}, {"q": "Shortcut used to complete commands, file names, and option", "a": "Tab"}, {"q": "Separate commands on the same line", "a": ";"}, {"q": "Copy the last the last argument of previous commands", "a": "Esc + ."}, {"q": "Clear from the cursor to the end of the command line", "a": "Ctrl + k"}, {"q": "Jump to the beginning of the command line", "a": "Ctrl + a"}, {"q": "Jump to the beginning of the previous word on the command line", "a": "Ctrl + Left Arrow"}, {"q": "An interface that provides a display for output and a keyboard for input to a shell session", "a": "Terminal"}, {"q": "The hardware display and keyboard used to interact with a system", "a": "Physical console"}, {"q": "One of multiple logical consoles that can each support an independent login session", "a": "Virtual console"}, {"q": "Display the list of previous commands", "a": "history"}, {"q": "Re-execute a recent command by matching the command name", "a": "!string"}, {"q": "Re-execute a specific command in the history list", "a": "!number"}], "P2": [{"q": "Move to the binaries location from any current location", "a": "cd/bin"}, {"q": "Move to the binaries location from the root directory", "a": "cd bin"}, {"q": "Move up to the parent of the current location", "a": "cd .."}, {"q": "Move up two levels from the current location", "a": "cd ../.."}, {"q": "Return to the most previous working directory", "a": "cd -"}, {"q": "Return to the current user's home directory", "a": "cd"}, {"q": "Change the working directory to /tmp if the current working directory is /home/student", "a": "cd ../../tmp"}, {"q": "User home directories are located under ated under this directory", "a": "/home"}, {"q": "This is the system's root directory", "a": "/"}, {"q": "This directory contains static, persistent system configuration data", "a": "/etc"}, {"q": "This directory contains dynamic configuration data such as FTP and websites", "a": "/var"}, {"q": "This is the root account's home directory", "a": "/root"}, {"q": "Temporary files are stored here", "a": "/tmp"}, {"q": "Contains dynamic, non-persistent application runtime data", "a": "/run"}, {"q": "Contains installed software programs and libraries", "a": "/usr"}, {"q": "Regular user commands and utilities are located here", "a": "/usr/bin"}, {"q": "System administration binaries for root use are here", "a": "usr/sbin"}, {"q": "Only filenames where first character is not \"b\"", "a": "[!b]*"}, {"q": "Only filenames beginning with \"b\"", "a": "b*"}, {"q": "Only filenames ending in \"b\"", "a": "*b"}, {"q": "Only filenames containing a \"b\"", "a": "*b*"}, {"q": "Only filenames at least 3 characters in length", "a": "???*"}, {"q": "Only filenames that contain a number", "a": "[[:digit:]]"}, {"q": "Only filenames that begin with an upper-case letter", "a": "[[:upper:]]*"}, {"q": "List the current user's home directory (long format) in simplest syntax, when it is not the current location", "a": "ls -l ~"}, {"q": "List the current location (long format) with hidden files", "a": "ls -al"}, {"q": "Determine the absolute path name of the current location", "a": "pwd"}], "P4": [{"q": "Send output and errors to the same new, empty file", "a": "&>file"}, {"q": "Send output and errors to the same file but preserve existing file content", "a": ">>file 2>&1"}, {"q": "Send command output to file; errors to different file", "a": ">file 2>file2"}, {"q": "Send command output to both the screen and a file at the same time", "a": "| tee file"}, {"q": "Run command, save output in a file, discard error messages", "a": "> file 2> /dev/null"}, {"q": "Run a command but throw away all possible terminal displays", "a": "&>/dev/null"}, {"q": "Display command output to terminal ignore errors", "a": "2>/dev/null"}], "P5": [{"q": "The fourth field of /etc/passwd", "a": "primary group"}, {"q": "A number that identifies the group at the most fundamental level", "a": "GID"}, {"q": "A number that identifies the user at the most fundamental level", "a": "UID"}, {"q": "The program that provides the user's command line prompt", "a": "login shell"}, {"q": "Location of local group information", "a": "/etc/group"}, {"q": "Location of local user account information", "a": "/etc/passwd"}, {"q": "Location of the user’s personal files", "a": "home directory"}], "P6": [{"q": "Can be deleted by the user barney", "a": "none"}, {"q": "Can be deleted by the user fred", "a": "all"}, {"q": "Cannot be read by the user barney", "a": "rfile2"}, {"q": "Is owned by fred and readable by all user", "a": "rfile1"}, {"q": "Contents may be modified by the user betty", "a": "lfile2"}, {"q": "Has a group ownership of wilma", "a": "lfile1"}], "P7": [{"q": "Process is running or waiting to run on a CPU", "a": "R"}, {"q": "Process is waiting for I/O or some condition to be met and must not respond to signals", "a": "D"}, {"q": "Process is sleeping until some condition is met", "a": "S"}, {"q": "Process has been stopped", "a": "T"}, {"q": "Process has released all its resources except its PID", "a": "Z"}], "P10": [{"q": "Most syslog messages are logged here. The exceptions are messages related to authentication, email processing, and that periodically run jobs, or those which are purely debugging-related", "a": "/var/log/messages"}, {"q": "Messages related to system startup are logged here", "a": "/var/log/boot.log"}, {"q": "The log file for security  and authentication related messages and errors", "a": "/var/log/secure"}, {"q": "The log file with mail server-related messages", "a": "/var/log/maillog"}, {"q": "The log file related to periodically executed tasks", "a": "/var/log/cron"}, {"q": "The directory to which rsyslog is writing all the log files", "a": "/var/log"}], "P11": [{"q": "Gambar konfigurasi jaringan menunjukkan kondisi apa? IP 10.1.2.3/24, gateway 10.1.2.1, DNS 172.17.4.53.", "a": "this configuration is feasible"}, {"q": "Gambar konfigurasi jaringan menunjukkan kondisi apa? IP 172.27.0.351/16, gateway 172.27.0.1, DNS 172.17.0.254.", "a": "invalid IPv4 address"}, {"q": "Gambar konfigurasi jaringan menunjukkan kondisi apa? IP 172.17.23.5/16, gateway 172.17.0.1, DNS 172.17.0.254.", "a": "name resolution is not configured"}, {"q": "Gambar konfigurasi jaringan menunjukkan kondisi apa? IP 192.168.7.0/24, gateway 192.168.7.1, DNS 192.168.0.254.", "a": "IP address cannot be a network address"}, {"q": "Gambar konfigurasi jaringan menunjukkan kondisi apa? IP 10.4.5.6/24, gateway 10.4.0.1, DNS 192.168.0.254.", "a": "gateway is not on the same subnet"}], "P13": [{"q": "Provide software packages", "a": "enable repositories"}, {"q": "Attach a system to a Red Hat account", "a": "register"}, {"q": "Enable a system to use selected Red Hat products", "a": "subscribe"}, {"q": "Determine the number of available subscriptions subscribe", "a": "review and track"}, {"q": "Used to verify the source and integrity of a package", "a": "GPG signature"}, {"q": "A collection of RPM packages and package group", "a": "Repository"}, {"q": "List of reasons for each package build", "a": "Changelog"}, {"q": "The version of the package build", "a": "Release"}, {"q": "The upstream source code version", "a": "Version"}, {"q": "The processor type required for a specific package", "a": "Architecture"}], "P14": [{"q": "The device file of the second disk in a virtual machine in /dev", "a": "/dev/vdb"}, {"q": "The device file of the second partition on the first SATA hard drive in /dev", "a": "/dev/sda2"}, {"q": "The device file of the third partition on the second disk in a virtual machine in in /dev", "a": "/dev/vdb3"}, {"q": "The device file of the third partition on the second SATA hard drive in /dev", "a": "/dev/sdb3"}, {"q": "The device file of a SATA hard drive residing in /dev", "a": "/dev/sdc"}, {"q": "The device file of a logical volume in /dev", "a": "/dev/vg_install/lv_home"}], "P15": [{"q": "Management utility for standalone KVM hosts", "a": "virt-manager"}, {"q": "Management utility for all virtualization and cloud platforms combined", "a": "CloudForms"}, {"q": "Management utility for multiple host virtualization platform", "a": "RHEV-M"}, {"q": "Cloud provider providing public cloud", "a": "OpenStack in public cloud"}, {"q": "Multiple system hardware providing virtualized redundancy", "a": "Red Hat Enterprise Virtualization"}, {"q": "Multiple system hardware providing private cloud", "a": "RHEL OpenStack platform"}, {"q": "Boot an existing configured virtual machine", "a": "start"}, {"q": "Gracefully stop a virtual machine", "a": "shutdown"}, {"q": "Gracefully stop and restart a virtual machine", "a": "reboot"}, {"q": "Immediately stop a virtual machine, similar to unplugging it", "a": "destroy"}, {"q": "Delete the configuration for a virtual machine permanently", "a": "destroy, undefine"}, {"q": "Use an XML configuration to create a virtual machine", "a": "define"}, {"q": "Use an XML configuration to create and boot a virtual machine", "a": "create"}]};
+const $ = id => document.getElementById(id);
+const letters = ["A","B","C","D"];
+let questions=[], index=0, answers=[], currentOptions=[], retryMode=false;
+const allEntries=Object.entries(BANK);
+allEntries.forEach(([sec,items])=>{const op=document.createElement("option");op.value=sec;op.textContent=sec+" ("+items.length+" soal)";$("section").append(op)});
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function start(custom=null){
+ let sec=$("section").value;
+ let pool=custom|| (sec==="all"?allEntries.flatMap(([s,items])=>items.map(x=>({...x,sec:s}))):(BANK[sec]||[]).map(x=>({...x,sec})));
+ if(!custom && $("order").value==="random") pool=shuffle(pool);
+ if(!custom){let n=$("amount").value==="all"?pool.length:Number($("amount").value);pool=pool.slice(0,n)}
+ questions=pool;index=0;answers=[];retryMode=!!custom;
+ $("setup").classList.add("hidden");$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render();
+}
+function makeOptions(item){
+ const same=(BANK[item.sec]||[]).map(x=>x.a).filter(a=>a!==item.a);
+ let distractors=shuffle([...new Set(same)]);
+ if(distractors.length<3){let all=allEntries.flatMap(([s,items])=>items.map(x=>x.a));distractors=shuffle([...new Set([...distractors,...all.filter(a=>a!==item.a)])])}
+ return shuffle([item.a,...distractors.slice(0,3)]);
+}
+function render(){
+ const item=questions[index];currentOptions=makeOptions(item);
+ $("counter").textContent=`Soal ${index+1} dari ${questions.length}`;$("sectionTag").textContent=item.sec;
+ $("bar").style.width=(index/questions.length*100)+"%";
+ $("question").textContent=item.q;
+ $("options").innerHTML="";$("feedback").className="hidden";$("feedback").textContent="";$("next").disabled=true;
+ currentOptions.forEach((opt,i)=>{let b=document.createElement("button");b.className="option";b.innerHTML=`<span class="letter">${letters[i]}</span><span></span>`;b.querySelector("span:last-child").textContent=opt;b.onclick=()=>choose(i);$("options").append(b)});
+ $("next").textContent=index===questions.length-1?"Lihat hasil →":"Soal berikutnya →";
+}
+function choose(i){
+ if(answers[index])return;
+ const item=questions[index],selected=currentOptions[i],correct=selected===item.a;
+ answers[index]={selected,correct,options:[...currentOptions]};
+ [...$("options").children].forEach((b,j)=>{b.disabled=true;if(currentOptions[j]===item.a)b.classList.add("correct");if(j===i&&!correct)b.classList.add("wrong")});
+ const f=$("feedback");f.className="feedback "+(correct?"good":"bad");
+ f.textContent=(correct?"✓ Tepat! ":"✗ Belum tepat. ")+"Jawaban: "+item.a;
+ $("next").disabled=false;
+}
+$("start").onclick=()=>start();
+$("next").onclick=()=>{if(index<questions.length-1){index++;render()}else finish()};
+$("quit").onclick=finish;
+function finish(){
+ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");
+ const good=answers.filter(a=>a&&a.correct).length,total=questions.length,bad=total-good,pct=Math.round(good/total*100);
+ $("score").textContent=pct+"%";$("resultText").textContent=pct===100?"Luar biasa! Semua jawaban benar pada sesi ini. Coba lagi agar semakin ingat.": "Terus berlatih. Periksa pembahasan di bawah, lalu ulangi soal yang belum tepat.";
+ $("correctStat").textContent=good+" benar";$("wrongStat").textContent=bad+" salah";
+ $("retryWrong").disabled=bad===0;
+ $("review").innerHTML="<h3 style='text-align:left'>Pembahasan sesi ini</h3>";
+ questions.forEach((q,i)=>{let a=answers[i]||{selected:"Belum dijawab",correct:false};let d=document.createElement("div");d.className="review-item";let strong=document.createElement("strong");strong.textContent=(i+1)+". "+q.q;let p=document.createElement("p");p.className="small";p.textContent=(a.correct?"✓ Benar":"✗ Jawabanmu: "+a.selected)+" | Kunci: "+q.a;d.append(strong,p);$("review").append(d)});
+}
+$("retryWrong").onclick=()=>{let wrong=questions.filter((q,i)=>!answers[i]||!answers[i].correct);if(wrong.length)start(shuffle(wrong))};
+$("restart").onclick=()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden");$("section").value="all";$("amount").value="10";$("order").value="random";retryMode=false};
+</script></body></html>
